@@ -1,0 +1,42 @@
+# Trimmed from LibreChat's docker-compose.yml: api + MongoDB + Caddy only
+# (no Meilisearch, RAG API, pgvector or admin panel: not needed for an FAQ bot on a 2 GB host).
+services:
+  api:
+    container_name: LibreChat
+    image: registry.librechat.ai/librechat-ai/librechat:v0.8.9
+    restart: always
+    user: "1000:1000"
+    depends_on: [mongodb]
+    env_file: [.env]
+    environment:
+      - HOST=0.0.0.0
+      - MONGO_URI=mongodb://mongodb:27017/LibreChat
+      - GOOGLE_KEY=${GOOGLE_KEY}
+    volumes:
+      - ./librechat.yaml:/app/librechat.yaml:ro
+      - ./assets/logo.svg:/app/client/dist/assets/logo.svg:ro
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+      - ./images:/app/client/public/images
+  mongodb:
+    container_name: chat-mongodb
+    image: docker.io/library/mongo:8.0.20
+    restart: always
+    user: "1000:1000"
+    command: mongod --noauth --bind_ip mongodb,127.0.0.1
+    volumes:
+      - ./data-node:/data/db
+  caddy:
+    container_name: caddy
+    image: docker.io/library/caddy:2
+    restart: always
+    depends_on: [api]
+    ports: ["80:80", "443:443"]
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - /var/log/caddy:/var/log/caddy
+volumes:
+  caddy-data:

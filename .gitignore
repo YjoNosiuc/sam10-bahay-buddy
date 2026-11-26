@@ -1,0 +1,4 @@
+deploy/.env
+state/
+*.log
+.DS_Store
