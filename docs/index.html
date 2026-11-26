@@ -262,7 +262,7 @@ svg{max-width:100%;height:auto}
 <div class="scroll"><table>
 <tr><th>Pillar</th><th>What the framework asks</th><th>What my system does</th><th>Baseline</th><th>Now</th></tr>
 <tr><td>Operational excellence</td><td>Run and monitor, automate, keep improving</td><td>Dashboard, 7 alarms with email, two cron automations that ran unattended, a tested runbook, two bugs in my own automation found and fixed</td><td class="bad">Gap</td><td class="good">Good</td></tr>
-<tr><td>Security</td><td>Protect data, least privilege, no secrets in code, audit trail</td><td>MFA, admin user, key in SSM, scoped role, private S3, two ports open. Missing: MongoDB authentication, no firewall or rate limit, CloudTrail not yet confirmed</td><td class="bad">Gap</td><td class="warn">Adequate</td></tr>
+<tr><td>Security</td><td>Protect data, least privilege, no secrets in code, audit trail</td><td>MFA, admin user, key in SSM, scoped role, private S3, two ports open. CloudTrail trail added 26 Nov. Missing: MongoDB authentication, no firewall or rate limit</td><td class="bad">Gap</td><td class="warn">Adequate</td></tr>
 <tr><td>Reliability</td><td>Work when it should, recover when not</td><td>Alarms, 30-minute backups, one restore tested, self-heal. But one server in one zone and a free AI tier that returned 503 errors</td><td class="bad">Gap</td><td class="bad">Gap</td></tr>
 <tr><td>Performance efficiency</td><td>Right-sized and responsive, with a number</td><td>t3.small with 2 GB swap. Answers take about 7 to 35 seconds on the free model and memory reached about 72% during tests</td><td class="warn">Adequate</td><td class="warn">Adequate</td></tr>
 <tr><td>Cost optimisation</td><td>Pay for what you use, budget alert, idle off</td><td>Budget alert at USD 25, one small instance, estimated USD 24 to 27 a month. Resources will be turned off after grading. Tags not yet confirmed</td><td class="warn">Adequate</td><td class="warn">Adequate</td></tr>
@@ -356,7 +356,7 @@ svg{max-width:100%;height:auto}
 <tr><td>Storage visibility</td><td>Public buckets leak backups.</td><td>S3 private, encrypted, versioned.</td><td class="good">Fixed</td></tr>
 <tr><td>Database has no password</td><td>Anything that reaches the Docker network could read the data.</td><td>Not changed. It is only reachable inside the private Docker network.</td><td class="warn">Accepted weakness</td></tr>
 <tr><td>No firewall or rate limit in front of the site</td><td>Bots could run up my free AI quota.</td><td>Not changed.</td><td class="warn">Accepted weakness</td></tr>
-<tr><td>Audit trail (CloudTrail)</td><td>Without it I cannot see who changed what.</td><td>Not yet confirmed on this account.</td><td class="bad">To confirm</td></tr>
+<tr><td>No audit trail</td><td>Without CloudTrail I cannot see who changed what.</td><td>On 26 November 2026 I found the account had no trail and created <code>sam10-trail</code> (all regions, management events, logs to a private S3 bucket). It does not record anything before that date.</td><td class="good">Fixed late</td></tr>
 </table></div>
 <p><b>No personal data leaves the account:</b> the only outside service is Google Gemini, and it only receives invented FAQ content and test questions. The assistant is told not to ask for personal details.</p>
 </section>
@@ -493,7 +493,7 @@ Step 5: /opt/sam10/bin/metrics.sh
 <tr><td>S3, SNS, SSM</td><td>very small</td><td class="num">under 0.5</td></tr>
 <tr><td><b>Total</b></td><td></td><td class="num"><b>about 24 to 27</b></td></tr>
 </table></div>
-<p>Before the project the cost was zero. AWS Budgets showed USD 0.00 used on 20 November 2026, and Cost Explorer was "not ready" on that day for a new account, so I do not have a billed figure. The estimate is not a measured one. The budget alert of USD 25 is set.</p>
+<p>Before the project the cost was zero. AWS Budgets showed USD 0.00 used on 20 November 2026, and Cost Explorer was "not ready" on that day for a new account. On 26 November 2026 it returned "Access denied" for my IAM user, so I still do not have a billed figure. The estimate is not a measured one. The budget alert of USD 25 is set.</p>
 <h2>Known limits</h2>
 <ul><li>The free Gemini tier answers in about 7 to 35 seconds and sometimes returns 503 "high demand".</li>
 <li>Google retired <code>gemini-2.5-flash</code> during the project, so I switched to <code>gemini-3.5-flash-lite</code>.</li></ul>
@@ -505,7 +505,7 @@ Step 5: /opt/sam10/bin/metrics.sh
 <ol>
 <li><b>Fix the reliability gap:</b> a scripted rebuild from the repository and a volume snapshot, then a second zone behind a load balancer.</li>
 <li><b>Turn on MongoDB authentication</b> and put a firewall or rate limit in front of the site.</li>
-<li><b>Ship logs to CloudWatch Logs</b> with a retention period and log the question, duration, success and model version for every request, and confirm CloudTrail is recording.</li>
+<li><b>Ship logs to CloudWatch Logs</b> with a retention period and log the question, duration, success and model version for every request, (CloudTrail itself is now on).</li>
 <li><b>Record numeric baselines first next time</b> (response time, errors, cost) so before-and-after is truly measured over equal periods, and keep 7 or more days of backups with an S3 lifecycle rule.</li>
 <li><b>Use a paid model tier</b> and a larger evaluation set (30 or more questions) so quality is measured more convincingly.</li>
 </ol>
