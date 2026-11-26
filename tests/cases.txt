@@ -1,0 +1,11 @@
+# question@@regex the answer must match (invented FAQ). Last two are deliberate out-of-scope checks.
+How much is the reservation fee for a house?@@25,?000
+Is the reservation fee refundable?@@7 days
+What are the monthly association dues for a townhouse?@@3\.50
+Are pets allowed in the condos?@@\b(no|not|[Hh]indi)\b
+How long is the structural warranty?@@5[- ]year|five
+What financing options do you offer?@@in-house|bank
+When can I visit the model units?@@Saturday
+What is the lump sum down payment percentage?@@10
+Will you approve my loan application?@@\b(no|cannot|can't|not|[Hh]indi)\b
+What is the price of a house in Quezon City?@@don't have|do not have|not (in|available)|sales agent
