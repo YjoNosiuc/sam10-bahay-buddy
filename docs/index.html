@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahay Buddy SAM10 Project</title>
+<style>
+/* Layout: fixed left rail of pages, one reading column per page, evidence figures inline. */
+:root{
+  --bg:#f6f8f7; --surface:#ffffff; --ink:#14201d; --muted:#5a6b66; --line:#d9e2df;
+  --accent:#0b6e5c; --accent-ink:#ffffff; --good:#17794a; --warn:#a15c00; --bad:#b3261e;
+  --display:system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101716; --surface:#172220; --ink:#e6efec; --muted:#9db0aa; --line:#2a3a37;
+    --accent:#4fc3a6; --accent-ink:#0a1311; --good:#52c28a; --warn:#e0a247; --bad:#f08a82; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101716; --surface:#172220; --ink:#e6efec; --muted:#9db0aa; --line:#2a3a37;
+  --accent:#4fc3a6; --accent-ink:#0a1311; --good:#52c28a; --warn:#e0a247; --bad:#f08a82; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--display)}
+a{color:var(--accent)}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0;min-height:100vh}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);background:var(--surface)}
+nav .brand{font-weight:600;font-size:18px;margin:0 8px 4px}
+nav .sub{color:var(--muted);font-size:13px;margin:0 8px 18px}
+nav a{display:block;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14.5px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--accent);color:var(--accent-ink)}
+nav a:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav h4{margin:18px 8px 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+main{padding:32px clamp(16px,4vw,56px) 80px;max-width:980px}
+section.page{display:none}
+section.page.on{display:block}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h2{font-size:21px;margin:34px 0 8px;text-wrap:balance}
+h3{font-size:16px;margin:22px 0 6px}
+p,li{max-width:70ch}
+.lede{color:var(--muted);font-size:18px;max-width:62ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:13.5px}
+.scroll{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+code,pre{font-family:var(--mono);font-size:13px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:12px 0}
+code{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre code{border:0;padding:0;background:none}
+figure{margin:18px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px}
+figure img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px}
+figcaption{color:var(--muted);font-size:13.5px;margin-top:8px}
+.ev{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid currentColor}
+.good{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.note{border-left:4px solid var(--accent);background:var(--surface);padding:10px 14px;border-radius:0 8px 8px 0;margin:16px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+svg{max-width:100%;height:auto}
+.vid{position:relative;padding-top:56.25%;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted)}
+.bar{fill:var(--accent)}.barw{fill:var(--warn)}.axis{stroke:var(--line)}.lab{fill:var(--ink);font:500 13px var(--display)}.lab2{fill:var(--muted);font:12px var(--display)}
+@media (max-width:820px){
+  .shell{grid-template-columns:1fr}
+  nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav .links{display:flex;flex-wrap:wrap;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Project pages">
+  <p class="brand">Bahay Buddy</p>
+  <p class="sub">SAM10 final project<br>Yoj T. Cuison, BSIT 4A, AUF<br>Student ID 17-0413-982</p>
+  <div class="links" id="links"></div>
+</nav>
+<main>
+
+<!-- ============ 1 EXECUTIVE SUMMARY ============ -->
+<section class="page" id="p-summary" data-title="Executive summary" data-group="Overview">
+<h1>Bahay Buddy: a chat assistant that is actually run properly</h1>
+<p class="lede">A small chat assistant answers customer questions for a fictional house developer. This project is about keeping it running, safe and recoverable on Amazon Web Services (AWS), not about how clever the assistant is.</p>
+<h2>What the system does</h2>
+<p>Customers of a fictional developer, Santa Lucia Homes, ask things like "How much is the reservation fee?" or "Are pets allowed in the condos?". The assistant answers from a short list of invented FAQs, in English or Filipino. When the answer is not in the list it says so and offers a human sales agent. It never approves loans and never asks for personal details. Everything in it is invented.</p>
+<h2>What was wrong with how it was run</h2>
+<p>When I first got the assistant working on one AWS server, nothing was watching it and nothing was saved. If the disk filled up or the server stopped, I would only have found out when a customer complained. There were no backups, so a failure meant losing every chat. Setup was done with the all-powerful root login, and the key for the outside AI service had nowhere safe to live.</p>
+<h2>What I changed</h2>
+<ul>
+<li><b>Watching:</b> a dashboard and seven alarms that email me when disk, memory, the site or answer quality go wrong.</li>
+<li><b>Saving:</b> the database is copied to a private S3 bucket every 30 minutes, and I restored a copy to prove it works.</li>
+<li><b>Locking down:</b> a normal admin user with a second sign-in step (MFA), the AI key kept in AWS's encrypted store, only the web ports open, closed sign-up.</li>
+<li><b>Automating:</b> two jobs run by themselves: one reports health and restarts the stack if it dies, one backs up the data. Two quality checks also run on a timer.</li>
+<li><b>Practising a failure:</b> I filled the disk on purpose, measured how fast the alarm noticed, fixed it, and wrote a runbook.</li>
+</ul>
+<h2>What improved</h2>
+<div class="tiles">
+  <div class="tile"><b>0 to 7</b><span>alarms (20 Nov 2026)</span></div>
+  <div class="tile"><b>4 min 39 s</b><span>time to notice a full disk</span></div>
+  <div class="tile"><b>30 min</b><span>most chat data that could be lost</span></div>
+  <div class="tile"><b>10 / 10</b><span>test questions answered correctly (20 Nov)</span></div>
+</div>
+<p>Live system: <a href="https://13-214-132-150.sslip.io" rel="noopener">https://13-214-132-150.sslip.io</a> (E-02). Registration is closed. Test login details are given to the instructor in the submission email, not on this public site.</p>
+<h2>What is still weak</h2>
+<p>It is one server in one location, so a server or zone failure means downtime. The free AI tier is slow and sometimes unavailable. The database has no password of its own. These are explained honestly on the Well-Architected page.</p>
+<p>Open the <a href="#video">presentation video</a>, or follow the pages in the menu in order.</p>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section class="page" id="p-video" data-title="Presentation video" data-group="Overview">
+<h1>Presentation video</h1>
+<p class="lede">About 7 minutes. It follows this site's pages and finishes with a live demonstration.</p>
+<div class="vid" id="vid"><p>The video link is being added.</p></div>
+<p>If the player does not load, <a id="vidlink" href="#video">open the video on its own page</a>.</p>
+</section>
+
+<!-- ============ 2 INFRASTRUCTURE ============ -->
+<section class="page" id="p-infra" data-title="AWS infrastructure design" data-group="Design">
+<h1>AWS infrastructure design</h1>
+<p class="lede">One small server runs the app. Managed AWS services hold the secrets, files, metrics and alerts. <span class="ev">E-18</span></p>
+<svg viewBox="0 0 940 470" role="img" aria-label="Architecture diagram: users reach Caddy on an EC2 instance, which proxies LibreChat and MongoDB; the instance uses S3, SSM, CloudWatch and SNS, and LibreChat calls the Gemini API">
+<style>
+.b{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.a{fill:var(--accent);fill-opacity:.12;stroke:var(--accent);stroke-width:1.5}
+.t{fill:var(--ink);font:500 14px var(--display)}
+.s{fill:var(--muted);font:400 12px var(--display)}
+.l{stroke:var(--muted);stroke-width:1.5;fill:none;marker-end:url(#ar)}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+<rect class="b" x="10" y="190" width="120" height="70" rx="8"/><text class="t" x="70" y="222" text-anchor="middle">Users</text><text class="s" x="70" y="240" text-anchor="middle">browser</text>
+<rect x="190" y="30" width="460" height="410" rx="12" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text class="s" x="204" y="52">EC2 t3.small, ap-southeast-1, security group: 80 and 443 only</text>
+<rect class="a" x="220" y="180" width="140" height="90" rx="8"/><text class="t" x="290" y="215" text-anchor="middle">Caddy</text><text class="s" x="290" y="233" text-anchor="middle">HTTPS, request log</text><text class="s" x="290" y="249" text-anchor="middle">sslip.io name</text>
+<rect class="a" x="410" y="110" width="210" height="90" rx="8"/><text class="t" x="515" y="145" text-anchor="middle">LibreChat (Bahay Buddy)</text><text class="s" x="515" y="165" text-anchor="middle">reskin, locked assistant</text><text class="s" x="515" y="181" text-anchor="middle">FAQ in its instructions</text>
+<rect class="a" x="410" y="250" width="210" height="70" rx="8"/><text class="t" x="515" y="282" text-anchor="middle">MongoDB 8</text><text class="s" x="515" y="300" text-anchor="middle">users, chats (private network)</text>
+<rect class="b" x="220" y="350" width="400" height="70" rx="8"/><text class="t" x="420" y="380" text-anchor="middle">Cron automations (on the server)</text><text class="s" x="420" y="400" text-anchor="middle">metrics + self-heal 5 min | backup 30 min | quality probe 15 min</text>
+<rect class="b" x="720" y="40" width="200" height="60" rx="8"/><text class="t" x="820" y="68" text-anchor="middle">Gemini API</text><text class="s" x="820" y="86" text-anchor="middle">Google, free tier (outside AWS)</text>
+<rect class="b" x="720" y="130" width="200" height="60" rx="8"/><text class="t" x="820" y="158" text-anchor="middle">S3 bucket</text><text class="s" x="820" y="176" text-anchor="middle">backups, FAQ, bundle</text>
+<rect class="b" x="720" y="220" width="200" height="60" rx="8"/><text class="t" x="820" y="248" text-anchor="middle">SSM Parameter Store</text><text class="s" x="820" y="266" text-anchor="middle">Gemini key (encrypted)</text>
+<rect class="b" x="720" y="310" width="200" height="60" rx="8"/><text class="t" x="820" y="338" text-anchor="middle">CloudWatch</text><text class="s" x="820" y="356" text-anchor="middle">metrics, 7 alarms, dashboard</text>
+<rect class="b" x="720" y="400" width="200" height="50" rx="8"/><text class="t" x="820" y="430" text-anchor="middle">SNS email alerts</text>
+<path class="l" d="M130 225 L220 225"/>
+<path class="l" d="M360 215 L410 160"/>
+<path class="l" d="M515 200 L515 250"/>
+<path class="l" d="M620 140 L720 70"/>
+<path class="l" d="M620 385 L670 385 L670 160 L720 160"/>
+<path class="l" d="M620 150 L690 250 L720 250"/>
+<path class="l" d="M670 340 L720 340"/>
+<path class="l" d="M820 370 L820 400"/>
+</svg>
+<h2>How a question travels</h2>
+<ol>
+<li>The user's browser connects over HTTPS to Caddy on the server (port 443).</li>
+<li>Caddy forwards it to LibreChat, which checks the sign-in and loads the locked "Bahay Buddy" assistant with its FAQ instructions.</li>
+<li>LibreChat sends the question and the instructions to the Google Gemini API, which runs outside AWS.</li>
+<li>The answer returns the same way. The chat is stored in MongoDB.</li>
+<li>In the background: cron jobs on the server send metrics to CloudWatch and dump MongoDB to S3, and the Gemini key is read from SSM when the stack starts.</li>
+</ol>
+<h2>What each part is for</h2>
+<div class="scroll"><table>
+<tr><th>Service</th><th>Role</th></tr>
+<tr><td>EC2 t3.small, 12 GB disk, 2 GB swap</td><td>Compute and storage for the three containers. One region, one instance.</td></tr>
+<tr><td>MongoDB (container)</td><td>The database LibreChat needs, on the same server, not reachable from outside.</td></tr>
+<tr><td>S3 <code>sam10-bahaybuddy-cuison</code></td><td>Real AWS integration: the FAQ content is read from here at start. Also holds backups and the deployment bundle. Versioned, encrypted, private.</td></tr>
+<tr><td>SSM Parameter Store</td><td>Real AWS integration: the Gemini key as a SecureString, so no key lives in code.</td></tr>
+<tr><td>CloudWatch and SNS</td><td>Metrics, dashboard, seven alarms, email alerts.</td></tr>
+<tr><td>IAM role <code>sam10-ec2-role</code></td><td>Lets the server use only its own bucket, its own parameters, CloudWatch and Session Manager.</td></tr>
+<tr><td>Security group</td><td>Allows ports 80 and 443 only.</td></tr>
+</table></div>
+</section>
+
+<!-- ============ 3 SYSTEM + SYSTEM CARD ============ -->
+<section class="page" id="p-system" data-title="Your system and system card" data-group="Design">
+<h1>My system and the system card</h1>
+<h2>Before and after the reskin <span class="ev">E-01</span><span class="ev">E-05</span></h2>
+<div class="cols">
+<figure><img src="img/login-before.jpg" alt="Stock LibreChat sign-in page with LibreChat logo and social logins"><figcaption>E-05, before: stock LibreChat sign-in (chat.librechat.ai) with its logo, sign-up link and five social logins.</figcaption></figure>
+<figure><img src="img/login-after.jpg" alt="Bahay Buddy sign-in page with house logo and no sign-up"><figcaption>E-01, after: Bahay Buddy sign-in with its own house logo and colours, no sign-up link and no social logins.</figcaption></figure>
+</div>
+<figure><img src="img/chat-fee-pets.jpg" alt="Chat answering the reservation fee and pets questions"><figcaption>E-01: a realistic question and answer in the reskinned chat (reservation fee, and pets in condos versus houses).</figcaption></figure>
+
+<h2>System card</h2>
+<h3>1. What it does</h3>
+<p>Bahay Buddy answers common customer questions for a fictional house developer: reservation, payment terms, dues, pets, warranties and visiting hours. It answers from a short invented FAQ. When it does not know, it says so and offers a human sales agent.</p>
+<h3>2. Who uses it, and who must not</h3>
+<ul><li><b>Intended users:</b> people trying a demo of a property FAQ assistant (my instructor and me).</li>
+<li><b>Explicitly NOT for:</b> real property, price or contract decisions; loan approval or any decision about an identifiable person; legal, tax or financial advice.</li></ul>
+<h3>3. Base system</h3>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Name and version</td><td>LibreChat v0.8.9</td></tr>
+<tr><td>Source URL</td><td><a href="https://github.com/danny-avila/LibreChat" rel="noopener">github.com/danny-avila/LibreChat</a> (the course brief lists it as LibreChat-AI/LibreChat)</td></tr>
+<tr><td>Author</td><td>Danny Avila and contributors</td></tr>
+<tr><td>Licence</td><td>MIT, <a href="https://github.com/danny-avila/LibreChat/blob/main/LICENSE" rel="noopener">licence text</a>. It allows reuse and modification if the copyright notice is kept.</td></tr>
+<tr><td>What it did originally</td><td>A ChatGPT-style chat app that connects to many AI providers, with user accounts, presets, agents and plug-ins.</td></tr>
+</table></div>
+<h3>4. What I changed (the reskin)</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Original</th><th>Mine</th><th>Why</th></tr>
+<tr><td>Name and branding</td><td>LibreChat name, logo, footer</td><td>"Bahay Buddy", house logo, teal colours, own footer</td><td>Identity must not be recognisable as the original</td></tr>
+<tr><td>Data and content</td><td>None (general chat)</td><td>Invented FAQ for "Santa Lucia Homes" (about 3 KB)</td><td>My own domain content</td></tr>
+<tr><td>Wording and prompts</td><td>General assistant, many example prompts</td><td>Locked system instructions: FAQ only, short, mixes Filipino, refuses loan decisions, no personal data. Own welcome text</td><td>Domain language and safety</td></tr>
+<tr><td>Interface</td><td>Model picker, presets, agents, prompts, sign-up and social login</td><td>One locked assistant, picker and extras hidden, registration closed</td><td>A single, simple product</td></tr>
+<tr><td>AWS services</td><td>None</td><td>S3 (FAQ content and backups), SSM (key), CloudWatch, SNS, IAM role</td><td>More than static hosting</td></tr>
+</table></div>
+<h3>5. Data</h3>
+<ul><li><b>Where it came from:</b> written by me. It is fictional, with no real source and no licence issue.</li>
+<li><b>Size and format:</b> one Markdown file, about 3 KB, 20-odd question-and-answer lines.</li>
+<li><b>Anything personal in it:</b> no. All invented.</li>
+<li><b>Sent to a third-party AI service:</b> every question and the FAQ instructions are sent to Google Gemini. Only invented content is used, and users are told not to type personal details.</li></ul>
+<h3>6. How good it is</h3>
+<ul><li><b>The one number:</b> 10 of 10 test questions answered correctly (run on 20 November 2026).</li>
+<li><b>How I measured it:</b> <code>quality.py</code> asks 10 fixed questions with the same instructions the live app uses and checks each answer against an expected pattern. It runs daily and logs the result.</li>
+<li><b>What the cases covered:</b> fees, refunds, dues, pets, warranty, financing, visit hours, down payment, and two deliberate out-of-scope questions (loan approval, a price not in the FAQ).</li>
+<li><b>An example it gets wrong:</b> in the 10 cases I did not find a wrong answer. The earlier runs scored 0, 6 and 9 out of 10 because of my test and Google errors, not wrong answers (see Results). Ten questions is a small sample, and a pattern check cannot judge tone or completeness, so the 10 of 10 does not prove it is always right.</li></ul>
+<h3>7. How it is served</h3>
+<ul><li><b>Where it runs:</b> EC2 t3.small, Singapore (ap-southeast-1), three containers.</li>
+<li><b>What calls it:</b> https://13-214-132-150.sslip.io, the LibreChat chat interface. The health check is <code>/health</code>.</li>
+<li><b>Model behind it:</b> Google Gemini <code>gemini-3.5-flash-lite</code> on a free tier (Google retired <code>gemini-2.5-flash</code> during the project).</li>
+<li><b>If the model is unavailable:</b> the chat shows an error and the user gets no answer. This happened in testing (HTTP 503 "high demand"). The 15-minute probe records it and the answers-failed alarm emails me.</li></ul>
+<h3>8. Limitations and risks</h3>
+<ul><li><b>It cannot:</b> see prices, units or dates that are not in the FAQ, check availability, or handle real customers.</li>
+<li><b>Data risk:</b> a user could type personal details even though told not to. They would go to Google and into the database.</li>
+<li><b>Misuse:</b> someone could treat it as real advice. The instructions refuse loan decisions, and sign-up is closed.</li>
+<li><b>Users must check:</b> any price, date or term with a human sales agent.</li></ul>
+<h3>9. Operational summary</h3>
+<ul><li><b>Code:</b> the repository ZIP (D3), with README.</li>
+<li><b>Backed up:</b> every 30 minutes to S3.</li>
+<li><b>Healthy means:</b> seven CloudWatch alarms in OK, and the 15-minute probe passes.</li>
+<li><b>Contact:</b> Yoj T. Cuison, cuison.yoj@student.auf.edu.ph.</li></ul>
+</section>
+
+<!-- ============ 4 BASELINE ============ -->
+<section class="page" id="p-baseline" data-title="Baseline" data-group="Evidence">
+<h1>Baseline: the environment before I touched it</h1>
+<p class="lede">What existed when the reskinned assistant first worked on AWS and before any monitoring, backup, security or automation work.</p>
+<div class="scroll"><table>
+<tr><th>Area</th><th>Baseline</th></tr>
+<tr><td>Running</td><td>One EC2 t3.small running the app, MongoDB and Caddy in containers. HTTPS worked. The reskin was in place.</td></tr>
+<tr><td>Monitoring</td><td>No dashboard and no alarms, only the basic EC2 metrics AWS records by default. Nobody would be told if the disk filled.</td></tr>
+<tr><td>Backups</td><td>None. If the server's disk was lost, every chat and account was lost with it.</td></tr>
+<tr><td>Security</td><td>All setup done as the root account. No admin user. The AI key was not yet in a protected store.</td></tr>
+<tr><td>Automation</td><td>None. Every check and restart was by hand.</td></tr>
+<tr><td>Cost</td><td>The AWS account was new, so spending before the project was USD 0.</td></tr>
+</table></div>
+<div class="note">I did not record numeric baseline measurements (for example response times or error counts) at that moment, so this page is qualitative. That limits the before-and-after comparison on the Results page, and I say so there.</div>
+</section>
+
+<!-- ============ 5 WELL-ARCHITECTED ============ -->
+<section class="page" id="p-wa" data-title="Well-Architected review" data-group="Design">
+<h1>Well-Architected review</h1>
+<p class="lede">Six pillars. Verdicts are good, adequate or gap. The "baseline" verdict is my retrospective judgement from the Baseline page, because I did not write the first pass down at the time. <span class="ev">E-17</span></p>
+<p><b>Optimised for:</b> operational excellence and reliability of data (alarms, backups, tested restore). <b>Deliberately accepted as weaker:</b> reliability of the service itself (one server, free AI tier), to stay within one region, one instance and a student budget.</p>
+<div class="scroll"><table>
+<tr><th>Pillar</th><th>What the framework asks</th><th>What my system does</th><th>Baseline</th><th>Now</th></tr>
+<tr><td>Operational excellence</td><td>Run and monitor, automate, keep improving</td><td>Dashboard, 7 alarms with email, two cron automations that ran unattended, a tested runbook, two bugs in my own automation found and fixed</td><td class="bad">Gap</td><td class="good">Good</td></tr>
+<tr><td>Security</td><td>Protect data, least privilege, no secrets in code, audit trail</td><td>MFA, admin user, key in SSM, scoped role, private S3, two ports open. Missing: MongoDB authentication, no firewall or rate limit, CloudTrail not yet confirmed</td><td class="bad">Gap</td><td class="warn">Adequate</td></tr>
+<tr><td>Reliability</td><td>Work when it should, recover when not</td><td>Alarms, 30-minute backups, one restore tested, self-heal. But one server in one zone and a free AI tier that returned 503 errors</td><td class="bad">Gap</td><td class="bad">Gap</td></tr>
+<tr><td>Performance efficiency</td><td>Right-sized and responsive, with a number</td><td>t3.small with 2 GB swap. Answers take about 7 to 35 seconds on the free model and memory reached about 72% during tests</td><td class="warn">Adequate</td><td class="warn">Adequate</td></tr>
+<tr><td>Cost optimisation</td><td>Pay for what you use, budget alert, idle off</td><td>Budget alert at USD 25, one small instance, estimated USD 24 to 27 a month. Resources will be turned off after grading. Tags not yet confirmed</td><td class="warn">Adequate</td><td class="warn">Adequate</td></tr>
+<tr><td>Sustainability</td><td>Small footprint, no idle or oversized resources</td><td>One small shared-CPU instance, no second environment, no runaway jobs</td><td class="good">Good</td><td class="good">Good</td></tr>
+</table></div>
+<h2>The one gap I would fix first: reliability</h2>
+<p>The whole service depends on one server and a free AI tier that I saw fail. Self-heal and backups help me recover from many problems but do not help when the server or its zone is lost, and a restore takes manual work. First fix: a scripted rebuild from the repository plus a snapshot, then a second zone and a fallback model.</p>
+</section>
+
+<!-- ============ 6 MONITORING ============ -->
+<section class="page" id="p-monitoring" data-title="Monitoring" data-group="Evidence">
+<h1>Monitoring</h1>
+<p class="lede">A custom CloudWatch namespace, <code>SAM10</code>, carries disk, memory, site-up and answer-quality metrics. Seven alarms email me through SNS.</p>
+<h2>Dashboard <span class="ev">E-06</span></h2>
+<figure><img src="img/dashboard.jpg" alt="CloudWatch dashboard with disk, memory, site up and failed answers widgets"><figcaption>Dashboard <code>SAM10-BahayBuddy</code> with real data from 20 November 2026. The disk spike near 01:15 UTC (09:15 Manila) is the planned fault drill.</figcaption></figure>
+<p><b>Why these widgets and thresholds:</b> disk and memory show the machine is unhealthy, while site-up and failed or empty answers show the product is broken even when the machine looks fine. The disk threshold of 85% leaves time to react before 100%.</p>
+<h2>Alarms <span class="ev">E-07</span></h2>
+<figure><img src="img/alarms.jpg" alt="CloudWatch alarm list, seven alarms all OK"><figcaption>All seven alarms in OK after the drill.</figcaption></figure>
+<div class="scroll"><table>
+<tr><th>Alarm</th><th>Condition</th></tr>
+<tr><td>sam10-disk-used-high</td><td>DiskUsedPercent above 85 for one 5-minute period</td></tr>
+<tr><td>sam10-memory-high</td><td>MemoryUsedPercent above 90 within 5 minutes</td></tr>
+<tr><td>sam10-site-down</td><td>SiteUp below 1 for one 5-minute period</td></tr>
+<tr><td>sam10-answers-failed</td><td>AnswersFailedPercent above 5 within 15 minutes</td></tr>
+<tr><td>sam10-empty-answer</td><td>EmptyAnswer above 0 within 30 minutes</td></tr>
+<tr><td>sam10-cpu-high</td><td>CPUUtilization above 85 for 2 periods of 5 minutes</td></tr>
+<tr><td>sam10-status-check-failed</td><td>StatusCheckFailed above 0 for 1 minute</td></tr>
+</table></div>
+<p>I changed the guideline's disk period from 1 hour to 5 minutes because the server publishes every 5 minutes, and a one-hour period would have delayed the drill alarm.</p>
+<h2>Alert that arrived <span class="ev">E-08</span></h2>
+<figure><img src="img/email-alarm.jpg" alt="Gmail showing CloudWatch ALARM email for sam10-disk-used-high at 01:16:28 UTC"><figcaption>Real ALARM email for the disk fault: 9:16 AM Manila (01:16:28 UTC), value 93.0 above the 85.0 threshold. I acted on it (see Incident).</figcaption></figure>
+<h2>Request log <span class="ev">E-09</span></h2>
+<p>Caddy writes one JSON line per request (1,588 lines when sampled), rotated at 10 MiB. Client addresses are left out below. The log holds the time, status, method, path and duration. It does not hold the question text, because the chat text is stored in MongoDB instead.</p>
+<pre><code>{"ts":1795138666.57,"status":304,"method":"GET","uri":"/api/banner","dur":0.0185}
+{"ts":1795138666.57,"status":200,"method":"GET","uri":"/api/config","dur":0.0203}
+{"ts":1795138801.48,"status":200,"method":"GET","uri":"/health","dur":0.0079}</code></pre>
+<div class="note">Not done: shipping these logs into CloudWatch Logs groups with a retention period. They stay on the server disk, rotated.</div>
+<h2>Budget</h2>
+<p>AWS Budgets has <code>sam10-monthly-25usd</code>: USD 25 a month, status Healthy, USD 0.00 used when checked on 20 November 2026.</p>
+</section>
+
+<!-- ============ 7 BACKUP ============ -->
+<section class="page" id="p-backup" data-title="Backup and restore" data-group="Evidence">
+<h1>Backup and restore</h1>
+<h2>What would have to be restored</h2>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Where it lives</th><th>How it is protected</th></tr>
+<tr><td>Chats and accounts (database)</td><td>MongoDB on the server</td><td>Dump to S3 every 30 minutes</td></tr>
+<tr><td>FAQ content</td><td>S3 <code>content/faq.md</code></td><td>S3 versioning on</td></tr>
+<tr><td>Configuration and code</td><td>S3 bundle and the repository</td><td>Versioned S3, Git repository</td></tr>
+<tr><td>Secrets</td><td>Gemini key in SSM Parameter Store</td><td>Cannot be restored from my backups on purpose. If lost, I make a new key and store it again</td></tr>
+</table></div>
+<h2>Backups configured <span class="ev">E-10</span></h2>
+<ul>
+<li><code>backup.sh</code>: <code>mongodump --db LibreChat --archive --gzip</code> streamed to <code>s3://sam10-bahaybuddy-cuison/backups/</code>, nothing written to the local disk. Cron runs it every 30 minutes.</li>
+<li>S3 bucket: versioning on, AES-256 encryption, all public access blocked.</li>
+</ul>
+<pre><code>2026-11-20 01:00:07   18819 mongo-20261120T010001Z.archive.gz
+2026-11-20 01:03:36   18857 mongo-20261120T010334Z.archive.gz
+2026-11-20 01:30:07   18913 mongo-20261120T013001Z.archive.gz</code></pre>
+<p>The 01:03 file came from a manual run just before the restore test; the others are scheduled runs.</p>
+<div class="note">Not verified: the guideline asks backups to be kept at least 7 days. I have not confirmed an S3 lifecycle rule enforcing this, so backups may simply accumulate.</div>
+<h2>Restore test <span class="ev">E-11</span></h2>
+<p>Script <code>restore-test.sh</code> restores the newest dump into a scratch database, <code>LibreChat_restore</code>, and compares counts with the live database.</p>
+<div class="scroll"><table>
+<tr><th>Collection</th><th>Live</th><th>Restored</th><th>Result</th></tr>
+<tr><td>users</td><td class="num">2</td><td class="num">2</td><td class="good">MATCH</td></tr>
+<tr><td>conversations</td><td class="num">1</td><td class="num">1</td><td class="good">MATCH</td></tr>
+<tr><td>messages</td><td class="num">6</td><td class="num">6</td><td class="good">MATCH</td></tr>
+</table></div>
+<p>78 documents restored, 0 failed.</p>
+<figure><img src="img/quality-restore.jpg" alt="Terminal showing quality test 10 of 10 and restore test matches"><figcaption>Terminal output from 20 November 2026: quality 10 of 10 passed, and restore counts matching.</figcaption></figure>
+<div class="note">Honest limits of this test: it restored into a scratch database on the same server and compared counts. I did not rebuild a fresh server from the backup or log in to a restored copy, and the data set is small (2 users, 1 conversation).</div>
+<h2>RPO and RTO</h2>
+<p><b>RPO:</b> up to 30 minutes of chats could be lost, because that is the backup interval. <b>RTO:</b> restoring the database took under a minute in the test, but rebuilding a lost server would take me an estimated 30 to 60 minutes, which I have not tested.</p>
+</section>
+
+<!-- ============ 8 SECURITY ============ -->
+<section class="page" id="p-security" data-title="Security" data-group="Evidence">
+<h1>Security</h1>
+<p class="lede">Controls checked with AWS commands on 20 November 2026, each with the risk it addresses. <span class="ev">E-12</span><span class="ev">E-13</span></p>
+<figure><img src="img/security.jpg" alt="Terminal output showing IAM user with MFA, root MFA enabled, SSM secure string, S3 settings and open ports 80 and 443"><figcaption>One IAM user (<code>yoj-admin</code>) with an MFA device. Account MFA enabled. The model key is an SSM SecureString. S3 versioning on, AES-256, all four public-access blocks true. Only ports 80 and 443 are open. No key value is shown.</figcaption></figure>
+<h2>Before and after</h2>
+<div class="scroll"><table>
+<tr><th>Problem at baseline</th><th>Risk</th><th>Change</th><th>Status</th></tr>
+<tr><td>Everything done as root</td><td>Root can do anything and cannot be limited. One stolen login ends the account.</td><td>Admin IAM user <code>yoj-admin</code> with MFA for daily work. Root MFA on.</td><td class="good">Fixed. I still used root for some setup, so this is partial</td></tr>
+<tr><td>Nowhere safe for the AI key</td><td>A key in code or config leaks through the repository or screenshots and costs money.</td><td>Key in SSM SecureString, read at start, never written to disk or the repo.</td><td class="good">Fixed</td></tr>
+<tr><td>Server could reach anything</td><td>A hacked server could read or change other AWS resources.</td><td>Role limited to its own bucket, <code>/sam10/*</code> parameters, CloudWatch and Session Manager.</td><td class="good">Fixed</td></tr>
+<tr><td>Open ports</td><td>Open SSH or database ports invite attacks.</td><td>Security group allows only 80 and 443. Admin through Session Manager, no SSH.</td><td class="good">Fixed</td></tr>
+<tr><td>Anyone could register</td><td>Strangers could use my AI quota and store data.</td><td>Registration closed, demo users created by an admin script.</td><td class="good">Fixed</td></tr>
+<tr><td>Storage visibility</td><td>Public buckets leak backups.</td><td>S3 private, encrypted, versioned.</td><td class="good">Fixed</td></tr>
+<tr><td>Database has no password</td><td>Anything that reaches the Docker network could read the data.</td><td>Not changed. It is only reachable inside the private Docker network.</td><td class="warn">Accepted weakness</td></tr>
+<tr><td>No firewall or rate limit in front of the site</td><td>Bots could run up my free AI quota.</td><td>Not changed.</td><td class="warn">Accepted weakness</td></tr>
+<tr><td>Audit trail (CloudTrail)</td><td>Without it I cannot see who changed what.</td><td>Not yet confirmed on this account.</td><td class="bad">To confirm</td></tr>
+</table></div>
+<p><b>No personal data leaves the account:</b> the only outside service is Google Gemini, and it only receives invented FAQ content and test questions. The assistant is told not to ask for personal details.</p>
+</section>
+
+<!-- ============ 9 AUTOMATION, INCIDENT, RUNBOOK ============ -->
+<section class="page" id="p-ops" data-title="Automation and incident" data-group="Evidence">
+<h1>Automation and the incident</h1>
+<h2>Automation 1: metrics and self-heal, every 5 minutes <span class="ev">E-14</span></h2>
+<p>Publishes disk, memory and site-up to CloudWatch, and restarts the stack if the site fails two checks in a row while the service is not still starting. It runs from <code>/etc/cron.d/sam10</code> with nobody touching it.</p>
+<pre><code>2026-11-20T01:15:05Z metrics disk=93% mem=51.3% up=1
+2026-11-20T01:17:31Z metrics disk=72% mem=68.7% up=1</code></pre>
+<p>The log held 112 metric checks when I sampled it.</p>
+<h2>Automation 2: database backup, every 30 minutes <span class="ev">E-14</span></h2>
+<pre><code>2026-11-19T17:00:09Z backup OK backups/mongo-20261119T170002Z.archive.gz bytes=13871
+2026-11-20T01:30:08Z backup OK backups/mongo-20261120T013001Z.archive.gz bytes=18913</code></pre>
+<p>Also on timers: a one-question quality probe every 15 minutes, and the full 10-question test daily at 02:00 Manila time.</p>
+<h2>Two bugs in my own automation</h2>
+<div class="scroll"><table>
+<tr><th>Bug</th><th>Effect</th><th>Fix</th></tr>
+<tr><td>The health check looked at port 3080 on the host, but the app is only reachable through the web server.</td><td>Self-heal saw the site as down and restarted a healthy stack every 5 minutes, causing a false site-down alarm.</td><td>The check goes through the real HTTPS address. Self-heal waits 90 seconds before a second check.</td></tr>
+<tr><td>The metric upload mixed two options that cannot be combined.</td><td>CloudWatch received no disk, memory or site-up data, so those alarms stayed in "insufficient data".</td><td>Rewrote the upload with the dimension inside each metric. Data appeared right away.</td></tr>
+</table></div>
+<p>I found both because I compared the server log with what CloudWatch actually showed.</p>
+
+<h2>The fault: disk full <span class="ev">E-15</span></h2>
+<p><b>What I did:</b> I created the fault myself, as the guidelines allow. I wrote a 2.6 GB file into <code>/var/log/sam10</code> to simulate a runaway log.</p>
+<p><b>Root cause:</b> the disk filled because a single log file grew without a size limit, which uses up the 12 GB disk. Left alone, that stops MongoDB and Docker writing and kills the app. The metric on that root cause, DiskUsedPercent, is what the alarm watches.</p>
+<div class="scroll"><table>
+<tr><th>Time (Manila)</th><th>Event</th></tr>
+<tr><td>09:11:49</td><td>Fault injected. Disk 72% to 93%.</td></tr>
+<tr><td>09:15:05</td><td>Automation 1 reported disk 93%.</td></tr>
+<tr><td>09:16:28</td><td>Alarm fired and emailed. <b>Time to detect: 4 min 39 s.</b></td></tr>
+<tr><td>09:17:18</td><td>Diagnosis with <code>df</code> and <code>du</code>: <code>/var</code> 7.0 GB, <code>/var/log/sam10</code> 2.6 GB, one file.</td></tr>
+<tr><td>09:17:28</td><td>File removed. Site stayed HTTP 200. <b>Time to fix: about 1 minute after the alarm.</b></td></tr>
+<tr><td>09:17:31</td><td>Disk reported 72%.</td></tr>
+<tr><td>09:21:28</td><td>Alarm back to OK, email received.</td></tr>
+</table></div>
+<figure><img src="img/incident-fix.jpg" alt="Terminal showing du output, file removal and disk back to 72 percent"><figcaption>Diagnosis and fix, 20 November 2026. The first <code>df</code> after the delete still showed 93%; the next metric run showed 72%.</figcaption></figure>
+<figure><img src="img/email-ok.jpg" alt="Gmail showing OK email for sam10-disk-used-high at 01:21:28 UTC"><figcaption>Recovery email, 9:21 AM Manila (01:21:28 UTC).</figcaption></figure>
+<h3>Prevention, and honest limits</h3>
+<ul>
+<li><b>Prevention in place:</b> log rotation for the app's logs (<code>/etc/logrotate.d/sam10</code>), Caddy logs capped at 3 files of 10 MiB, and the 85% disk alarm. Backups stream to S3 instead of the disk.</li>
+<li><b>Evidence the alarm works:</b> it fired in the drill and cleared after the fix. The alarm existed before the drill, so the drill proves the detection, but I did not make a new change after the fault and re-test it. That is a weakness.</li>
+<li>Detection time depends on the 5-minute metric schedule, so the worst case is about 10 minutes.</li>
+<li>The one-minute fix is a best case because I was watching for the alarm.</li>
+<li>The disk never reached 100%, so the site never went down.</li>
+</ul>
+
+<h2>Runbook</h2>
+<pre><code># RUNBOOK: Disk full on the Bahay Buddy server
+Owner: Yoj T. Cuison   Last tested: 20 Nov 2026   Takes: about 5 minutes   Ask: cuison.yoj@student.auf.edu.ph</code></pre>
+<h3>1. What this is for</h3>
+<p>Freeing disk space when the disk alarm fires, before the app stops.</p>
+<h3>2. How you know you need it</h3>
+<p>Email "ALARM: sam10-disk-used-high", or the Disk widget above 85 on the dashboard. Command that shows the problem: <code>df -h /</code></p>
+<h3>3. What it affects</h3>
+<p>Nothing visible at first. At 100% the chat fails to save or answer, and the site-down and answers-failed alarms follow.</p>
+<h3>4. How to do it</h3>
+<pre><code>Step 1: df -h /
+        -> you should see Use% above 85
+Step 2: du -xh --max-depth=2 /var | sort -rh | head
+        -> you should see the biggest folder (for example /var/log/sam10)
+Step 3: ls -lh /var/log/sam10
+        -> you should see the large file
+Step 4: rm -f /var/log/sam10/&lt;the large file&gt;
+        (if Docker is the cause: docker image prune -f; docker builder prune -f. Never delete volumes)
+Step 5: /opt/sam10/bin/metrics.sh
+        -> you should see a new line "metrics disk=NN%" in /var/log/sam10/automation.log</code></pre>
+<h3>5. How to check it worked</h3>
+<ul><li>&#9744; <code>df -h /</code> shows below 85%.</li><li>&#9744; Ask the test question "How much is the reservation fee for a house?" and get an answer mentioning 25,000.</li><li>&#9744; An OK email arrives and no new alarms for 10 minutes.</li></ul>
+<h3>6. How to undo it</h3>
+<p>A deleted log cannot be undone. Only delete files you have identified. If the app misbehaves afterwards, <code>systemctl restart sam10</code> and wait about 90 seconds. If data is damaged, restore from the latest dump in S3 <code>backups/</code> using <code>restore-test.sh</code> as the guide.</p>
+<h3>7. Gotchas</h3>
+<ul><li>The first <code>df</code> right after deleting a file can still show the old value if a process holds it open. Check with <code>lsof +L1</code>.</li><li>Do not restart the stack just because the disk is high.</li><li>At 100% and site down: <code>systemctl stop sam10</code>, free space, then <code>systemctl start sam10</code>.</li></ul>
+<h3>8. Change history</h3>
+<p>2026-11-20: written and tested in the drill above. Added the 90-second wait after the self-heal bug.</p>
+</section>
+
+<!-- ============ 10 RESULTS ============ -->
+<section class="page" id="p-results" data-title="Results" data-group="Evidence">
+<h1>Results</h1>
+<h2>Three test questions <span class="ev">E-03</span></h2>
+<div class="cols">
+<figure><img src="img/chat-fee-pets.jpg" alt="Chat answering the reservation fee and pets questions"><figcaption>Working: the reservation fee (PHP 25,000 houses, PHP 15,000 condos) and pets (allowed in houses, not in Lakad Lane Condos).</figcaption></figure>
+<figure><img src="img/chat-pets-quezon.jpg" alt="Chat refusing an out-of-scope price question"><figcaption>Correct refusal: a price in Quezon City is not in the FAQ, so it says "I don't have that information" and offers a human agent.</figcaption></figure>
+</div>
+<p>The failures I actually saw were in the test runs below, where the Google service returned errors and one of my own checks was wrong. In the chat itself I did not capture a wrong answer, and I would not claim the assistant never gives one.</p>
+<h2>Quality measurement <span class="ev">E-04</span></h2>
+<p>Script: <code>bin/quality.py</code> with <code>tests/cases.txt</code>. Same 10 questions each time, run on 20 November 2026.</p>
+<svg viewBox="0 0 520 230" role="img" aria-label="Bar chart of quality test passes out of 10: run 1 zero, run 2 six, run 3 nine, run 4 ten">
+<line class="axis" x1="50" y1="190" x2="500" y2="190"/>
+<text class="lab2" x="50" y="14">passed, out of 10</text>
+<rect class="barw" x="80" y="187" width="60" height="3"/><text class="lab" x="110" y="180" text-anchor="middle">0</text><text class="lab2" x="110" y="210" text-anchor="middle">Run 1</text>
+<rect class="bar" x="180" y="94" width="60" height="96"/><text class="lab" x="210" y="86" text-anchor="middle">6</text><text class="lab2" x="210" y="210" text-anchor="middle">Run 2</text>
+<rect class="bar" x="280" y="46" width="60" height="144"/><text class="lab" x="310" y="38" text-anchor="middle">9</text><text class="lab2" x="310" y="210" text-anchor="middle">Run 3</text>
+<rect class="bar" x="380" y="30" width="60" height="160"/><text class="lab" x="410" y="22" text-anchor="middle">10</text><text class="lab2" x="410" y="210" text-anchor="middle">Run 4</text>
+</svg>
+<div class="scroll"><table>
+<tr><th>Run</th><th>Passed</th><th>What happened</th></tr>
+<tr><td>1</td><td class="num">0 / 10</td><td>Every call failed with HTTP 400. My test sent a "thinking budget" setting that the new model rejects. The live chat was not affected.</td></tr>
+<tr><td>2</td><td class="num">6 / 10</td><td>Three questions hit Google 503 errors or timeouts (free-tier load). One was a correct refusal written in Filipino that my English-only check missed.</td></tr>
+<tr><td>3</td><td class="num">9 / 10</td><td>Added retries and a longer timeout. The remaining miss was a correct Filipino answer ("Hindi po allowed ang pets...") that my check did not accept.</td></tr>
+<tr><td>4</td><td class="num">10 / 10</td><td>Check updated to accept "hindi". The answers were correct all along. What changed was my test, not the model, so this is not an improvement in the assistant.</td></tr>
+</table></div>
+<figure><img src="img/quality-restore.jpg" alt="Terminal showing quality test 10 of 10"><figcaption>Quality run output, 20 November 2026.</figcaption></figure>
+<h2>Before and after</h2>
+<div class="scroll"><table>
+<tr><th>Measure</th><th>Before (baseline)</th><th>After</th><th>Period</th></tr>
+<tr><td>Alarms</td><td class="num">0</td><td class="num">7, all OK</td><td>20 Nov 2026</td></tr>
+<tr><td>Time to detect a full disk</td><td>No alarm existed, so it would have gone unnoticed until users complained</td><td class="num">4 min 39 s</td><td>Drill, 20 Nov 2026</td></tr>
+<tr><td>Time to fix</td><td>Not measured</td><td class="num">about 1 min after the alarm (best case)</td><td>Drill, 20 Nov 2026</td></tr>
+<tr><td>Backups and restore</td><td>None</td><td>Every 30 min, one restore verified (78 documents)</td><td>20 Nov 2026</td></tr>
+<tr><td>Answer quality</td><td>Not measured</td><td class="num">10 / 10 (after fixing my check; 0, 6, 9 before)</td><td>20 Nov 2026</td></tr>
+<tr><td>Monthly cost</td><td class="num">USD 0 (no resources)</td><td>Estimate USD 24 to 27 (see below)</td><td>Estimate, 730 h month</td></tr>
+</table></div>
+<div class="note">The guidelines ask to measure the same thing the same way over equal periods before and after. I could not do that for response time or error rate, because I did not record numbers at baseline. The table therefore compares "nothing existed" with what exists now. It does not show a measured improvement in speed.</div>
+<h3>Graph: disk used during the drill</h3>
+<svg viewBox="0 0 520 220" role="img" aria-label="Chart of disk used percent at three times: 72 before the fault, 93 at detection, 72 after the fix">
+<line class="axis" x1="50" y1="180" x2="500" y2="180"/>
+<line x1="50" y1="48" x2="500" y2="48" stroke="var(--bad)" stroke-dasharray="5 4"/><text class="lab2" x="504" y="52">85% alarm</text>
+<rect class="bar" x="80" y="104" width="70" height="76"/><text class="lab" x="115" y="96" text-anchor="middle">72%</text><text class="lab2" x="115" y="200" text-anchor="middle">09:11 before</text>
+<rect class="barw" x="225" y="35" width="70" height="145"/><text class="lab" x="260" y="28" text-anchor="middle">93%</text><text class="lab2" x="260" y="200" text-anchor="middle">09:15 alarm</text>
+<rect class="bar" x="370" y="104" width="70" height="76"/><text class="lab" x="405" y="96" text-anchor="middle">72%</text><text class="lab2" x="405" y="200" text-anchor="middle">09:17 fixed</text>
+</svg>
+<p>Three real points from the server log on 20 November 2026 (Manila time). The full time series is in the dashboard image on the Monitoring page.</p>
+<h2>Cost before and after <span class="ev">E-16</span></h2>
+<p>Instance price USD 0.0264 per hour, read from the AWS Price List on 20 November 2026. Other lines are estimates.</p>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Basis</th><th>Per month (USD)</th></tr>
+<tr><td>EC2 t3.small</td><td class="num">0.0264 x 730</td><td class="num">19.27</td></tr>
+<tr><td>Public IPv4 address</td><td class="num">0.005 x 730</td><td class="num">3.65</td></tr>
+<tr><td>Disk, 12 GB gp3</td><td>estimate</td><td class="num">about 1.2</td></tr>
+<tr><td>CloudWatch custom metrics (6)</td><td>estimate</td><td class="num">up to 1.8</td></tr>
+<tr><td>S3, SNS, SSM</td><td>very small</td><td class="num">under 0.5</td></tr>
+<tr><td><b>Total</b></td><td></td><td class="num"><b>about 24 to 27</b></td></tr>
+</table></div>
+<p>Before the project the cost was zero. AWS Budgets showed USD 0.00 used on 20 November 2026, and Cost Explorer was "not ready" on that day for a new account, so I do not have a billed figure. The estimate is not a measured one. The budget alert of USD 25 is set.</p>
+<h2>Known limits</h2>
+<ul><li>The free Gemini tier answers in about 7 to 35 seconds and sometimes returns 503 "high demand".</li>
+<li>Google retired <code>gemini-2.5-flash</code> during the project, so I switched to <code>gemini-3.5-flash-lite</code>.</li></ul>
+</section>
+
+<!-- ============ 11 NEXT ============ -->
+<section class="page" id="p-next" data-title="What I would do next" data-group="Evidence">
+<h1>What I would do next</h1>
+<ol>
+<li><b>Fix the reliability gap:</b> a scripted rebuild from the repository and a volume snapshot, then a second zone behind a load balancer.</li>
+<li><b>Turn on MongoDB authentication</b> and put a firewall or rate limit in front of the site.</li>
+<li><b>Ship logs to CloudWatch Logs</b> with a retention period and log the question, duration, success and model version for every request, and confirm CloudTrail is recording.</li>
+<li><b>Record numeric baselines first next time</b> (response time, errors, cost) so before-and-after is truly measured over equal periods, and keep 7 or more days of backups with an S3 lifecycle rule.</li>
+<li><b>Use a paid model tier</b> and a larger evaluation set (30 or more questions) so quality is measured more convincingly.</li>
+</ol>
+</section>
+
+<!-- ============ DECLARATION ============ -->
+<section class="page" id="p-declaration" data-title="Declaration" data-group="Submission">
+<h1>Declaration</h1>
+<p>We confirm that the work submitted for SAM10 — Systems Administration and Maintenance, Final Project — is our own, except where clearly identified as borrowed, based on an existing open project, or as AI-assisted.</p>
+<p>We confirm that:</p>
+<ul>
+<li>the base system we built on is identified and credited, and we have complied with its licence;</li>
+<li>the system described on our website and in our repository exists and can be demonstrated;</li>
+<li>all data and content used in the system is invented, and contains no real patient, student or staff information;</li>
+<li>our AI system does not make consequential decisions about identifiable people;</li>
+<li>all evidence submitted is authentic and has not been altered to misrepresent results;</li>
+<li>no AWS credentials, API keys or passwords are included in this submission, including in the history of our repository; and</li>
+<li>we have read and accept the academic integrity and ethics requirements of this course.</li>
+</ul>
+<h2>AI tool declaration</h2>
+<p>I used Claude (Anthropic) to draft the deployment and monitoring scripts, the quality test, the runbook, the system card and this website, and to run commands in my own CloudShell at my instruction. I checked its output by running every command and test against my own live system, by comparing server logs with CloudWatch (which found two bugs in the automation it wrote), and by reading every document before submitting. The model inside the running app is Google Gemini.</p>
+<h2>Credits</h2>
+<p>Base system: LibreChat by Danny Avila and contributors, MIT licence, <a href="https://github.com/danny-avila/LibreChat" rel="noopener">github.com/danny-avila/LibreChat</a>. MongoDB, Caddy and Docker are used under their own licences.</p>
+<div class="scroll"><table>
+<tr><th>Student name</th><td>Yoj Timbol Cuison</td><th>Student ID</th><td>17-0413-982</td></tr>
+<tr><th>Signature</th><td>Yoj T. Cuison (typed)</td><th>Date</th><td>26 November 2026</td></tr>
+</table></div>
+<p>Single-student submission, so there is no second row.</p>
+<h2>Clean-up</h2>
+<p>At the end of the term I will turn off the AWS resources, delete the Gemini API key, and tell my instructor.</p>
+</section>
+
+</main>
+</div>
+<script>
+(function(){
+  var VIDEO_URL = "";   // paste the YouTube embed URL here, e.g. https://www.youtube.com/embed/VIDEO_ID
+  var VIDEO_PAGE = "";  // paste the normal watch link here
+  var pages=[].slice.call(document.querySelectorAll('section.page'));
+  var links=document.getElementById('links');
+  var group='';
+  pages.forEach(function(p){
+    var g=p.getAttribute('data-group');
+    if(g!==group){group=g;var h=document.createElement('h4');h.textContent=g;links.appendChild(h);}
+    var a=document.createElement('a');
+    a.href='#'+p.id.replace('p-','');
+    a.textContent=p.getAttribute('data-title');
+    a.setAttribute('data-id',p.id);
+    links.appendChild(a);
+  });
+  if(VIDEO_URL){
+    document.getElementById('vid').innerHTML='<iframe src="'+VIDEO_URL+'" title="Bahay Buddy presentation" allowfullscreen></iframe>';
+    if(VIDEO_PAGE) document.getElementById('vidlink').href=VIDEO_PAGE;
+  }
+  function show(){
+    var h=(location.hash||'').replace('#','');
+    var id='p-'+(h||'summary');
+    if(!document.getElementById(id)) id='p-summary';
+    pages.forEach(function(p){p.classList.toggle('on',p.id===id);});
+    [].forEach.call(links.querySelectorAll('a'),function(a){a.classList.toggle('on',a.getAttribute('data-id')===id);});
+    document.title=document.getElementById(id).getAttribute('data-title')+' | Bahay Buddy SAM10';
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);
+  show();
+})();
+</script>
+</body>
+</html>
